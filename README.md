@@ -39,7 +39,7 @@ If no puzzle is found, the result file has `"verdict": "not_found"`.
 
 ## Pipeline
 
-- [ ] Stage 1: preprocessing
+- [x] Stage 1: preprocessing
 - [ ] Stage 2: Harris corner detection and corner selection
 - [ ] Stage 3: A3 / A4 / H4 rectification
 - [ ] Stage 4: affine versus homography comparison
