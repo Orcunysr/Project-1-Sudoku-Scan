@@ -16,6 +16,7 @@ from sudoku_scan.preprocessed import preprocess, to_original
 from sudoku_scan.corners import find_corners, refine_corners, draw_harris_debug
 from sudoku_scan.rectify import rectify
 from sudoku_scan.ocr import read_grid
+from sudoku_scan.validity import find_conflicts, draw_debug
 
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".JPG", ".JPEG", ".PNG")
 
@@ -54,6 +55,11 @@ def process(path, outdir):
             with open(os.path.join(outdir, f"{name}_grid.txt"), "w") as f:
                 f.write("\n".join("".join(map(str, row)) for row in grid) + "\n")
 
+            # Stage 6: validity
+            conflicts = find_conflicts(grid)
+            cv2.imwrite(os.path.join(outdir, f"{name}_debug.png"),
+                        draw_debug(rect["rect_H4"], grid, conflicts))
+
             result.update({
                 "corners": corners.tolist(),
                 "A3": rect["A3"].tolist(),
@@ -62,7 +68,8 @@ def process(path, outdir):
                 "a3_corner_err_px": rect["a3_corner_err_px"],
                 "a4_rms_px": rect["a4_rms_px"],
                 "grid": grid.tolist(),
-                "verdict": "unchecked",   # Stage 6 will set valid/invalid
+                "verdict": "invalid" if conflicts else "valid",
+                "conflicts": [[int(r), int(c)] for r, c in conflicts],
             })
     except Exception as e:
         result["error"] = f"{type(e).__name__}: {e}"
