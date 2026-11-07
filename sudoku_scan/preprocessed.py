@@ -24,7 +24,7 @@ def preprocess(img_bgr, work_width=1000, C=15):
 
     W = gray.shape[1]
  
-    blur = cv2.GaussianBlur(gray, (odd(W * 0.005),) * 2, 0)
+    blur = cv2.GaussianBlur(gray, (odd(W * 0.003),) * 2, 0)
 
     
     bg = cv2.GaussianBlur(blur, (odd(W * 0.08),) * 2, 0)
