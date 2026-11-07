@@ -24,7 +24,7 @@ IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".JPG", ".JPEG", ".PNG")
 def process(path, outdir):
     t0 = time.time()
     name = os.path.splitext(os.path.basename(path))[0]
-    result = {"image": os.path.basename(path), "verdict": "not_found"}
+    result = {"image": os.path.basename(path), "conditions": [], "verdict": "not_found"}
 
     try:
         img = cv2.imread(path)
