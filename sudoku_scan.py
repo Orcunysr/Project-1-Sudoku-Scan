@@ -15,6 +15,7 @@ import cv2
 from sudoku_scan.preprocessed import preprocess, to_original
 from sudoku_scan.corners import find_corners, refine_corners, draw_harris_debug
 from sudoku_scan.rectify import rectify
+from sudoku_scan.ocr import read_grid
 
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".JPG", ".JPEG", ".PNG")
 
@@ -37,13 +38,21 @@ def process(path, outdir):
         cv2.imwrite(os.path.join(outdir, f"{name}_harris.png"),
                     draw_harris_debug(pre["norm"], R, candidates, corners))
 
+        # Stage 3: rectification (None if the corners are degenerate)
+        rect = None
         if corners is not None:
             corners = to_original(corners, pre["scale"])
-
-            # Stage 3: rectification
             rect = rectify(img, corners)
+
+        if rect is not None:
             for m in ("A3", "A4", "H4"):
                 cv2.imwrite(os.path.join(outdir, f"{name}_rect_{m}.png"), rect[f"rect_{m}"])
+
+            # Stage 5: cells + OCR on the H4 rectification (-1 = unreadable -> 0)
+            grid, _ = read_grid(rect["rect_H4"])
+            grid[grid < 0] = 0
+            with open(os.path.join(outdir, f"{name}_grid.txt"), "w") as f:
+                f.write("\n".join("".join(map(str, row)) for row in grid) + "\n")
 
             result.update({
                 "corners": corners.tolist(),
@@ -52,7 +61,8 @@ def process(path, outdir):
                 "H4": rect["H4"].tolist(),
                 "a3_corner_err_px": rect["a3_corner_err_px"],
                 "a4_rms_px": rect["a4_rms_px"],
-                "verdict": "unchecked",   # Stage 5-6 will add grid + valid/invalid
+                "grid": grid.tolist(),
+                "verdict": "unchecked",   # Stage 6 will set valid/invalid
             })
     except Exception as e:
         result["error"] = f"{type(e).__name__}: {e}"

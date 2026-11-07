@@ -13,9 +13,12 @@ def target_corners(size=SIZE):
 
 
 def rectify(img, corners, size=SIZE, a3_points=A3_POINTS):
-    """corners: TL, TR, BR, BL in original-image pixels."""
+    """corners: TL, TR, BR, BL in original-image pixels. Returns None if the
+    corners do not form a proper quadrilateral (then the puzzle is not_found)."""
     src = np.float32(corners)
     dst = target_corners(size)
+    if not cv2.isContourConvex(src.reshape(-1, 1, 2)) or cv2.contourArea(src) < 100:
+        return None
 
     # A3: affine from 3 points; measure where the unused corner lands
     i = list(a3_points)

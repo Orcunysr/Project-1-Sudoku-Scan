@@ -6,7 +6,7 @@ from sudoku_scan.preprocessed import preprocess, to_original
 from sudoku_scan.corners import find_corners, refine_corners, draw_harris_debug
 from sudoku_scan.rectify import rectify
 
-INPUT = "data/images/dev_01.jpg"   # change this to try another image
+INPUT = "data/images/dev_07.jpg"   # change this to try another image
 OUTDIR = "out"
 
 
@@ -45,6 +45,9 @@ def harris(pre, name, outdir):
 def rectification(img_bgr, corners, name, outdir):
     """Stage 3: A3, A4 and H4 rectifications and their residuals."""
     rect = rectify(img_bgr, corners)
+    if rect is None:
+        print("rectify: degenerate corners -> not_found")
+        return None
     for model in ("A3", "A4", "H4"):
         cv2.imwrite(os.path.join(outdir, f"{name}_rect_{model}.png"), rect[f"rect_{model}"])
 
