@@ -5,7 +5,7 @@ import numpy as np
 BLOCK_SIZE = 5     # neighbourhood size for the structure tensor
 KSIZE = 3          # Sobel aperture for the image gradients
 K = 0.02           # Harris free parameter (typically 0.04-0.06)
-THRESH_REL = 0.03  # keep candidates with R > THRESH_REL * max(R)
+THRESH_REL = 0.001  # keep candidates with R > THRESH_REL * max(R)
 
 
 def find_corners(norm, binary, block_size=BLOCK_SIZE, ksize=KSIZE, k=K,
