@@ -1,26 +1,43 @@
-# Python
+# --- Python ---
 __pycache__/
 *.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# --- Virtual environments ---
 .venv/
 venv/
-.env
-*.egg-info/
+env/
+
+# --- Datasets ---
+# Photographs and annotations are submitted to the LMS, not to the repository.
+data/*
+!data/README.md
+
+# --- Program output ---
+out/
+results/
+outputs/
+runs/
+
+# --- Notebooks ---
 .ipynb_checkpoints/
 
-# Data & models (büyük dosyalar repoya girmesin)
-data/raw/
-*.pt
-*.pth
-*.onnx
-*.h5
-*.ckpt
-runs/
-outputs/
+# --- Report build files (LaTeX) ---
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
+report/*.synctex.gz
 
-# OS / IDE
+# --- Course handout ---
+docs/*.pdf
+
+# --- OS / editors ---
 .DS_Store
+Thumbs.db
 .vscode/
 .idea/
-
-# Course handout
-docs/*.pdf
+*.swp
+.env
