@@ -4,8 +4,9 @@ import cv2
 
 from sudoku_scan.preprocessed import preprocess, to_original
 from sudoku_scan.corners import find_corners, refine_corners, draw_harris_debug
+from sudoku_scan.rectify import rectify
 
-INPUT = "data/images/dev_07.jpg"   # change this to try another image
+INPUT = "data/images/dev_01.jpg"   # change this to try another image
 OUTDIR = "out"
 
 
@@ -41,6 +42,18 @@ def harris(pre, name, outdir):
     return corners_orig
 
 
+def rectification(img_bgr, corners, name, outdir):
+    """Stage 3: A3, A4 and H4 rectifications and their residuals."""
+    rect = rectify(img_bgr, corners)
+    for model in ("A3", "A4", "H4"):
+        cv2.imwrite(os.path.join(outdir, f"{name}_rect_{model}.png"), rect[f"rect_{model}"])
+
+    print("A3 4th-corner error: %.2f px" % rect["a3_corner_err_px"])
+    print("A4 RMS residual:     %.2f px" % rect["a4_rms_px"])
+    print("H4 max corner error: %.2e px" % rect["h4_max_err_px"])
+    return rect
+
+
 def main():
     img_bgr = cv2.imread(INPUT)
     if img_bgr is None:
@@ -51,6 +64,9 @@ def main():
     # steps of the pipeline; comment out the ones you don't want to run
     pre = gray(img_bgr, name, OUTDIR)
     corners = harris(pre, name, OUTDIR)
+    if corners is None:
+        return
+    rect = rectification(img_bgr, corners, name, OUTDIR)
 
 
 if __name__ == "__main__":
