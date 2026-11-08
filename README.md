@@ -58,15 +58,21 @@ If no puzzle is found, the JSON has `"verdict": "not_found"`.
 | `sudoku_scan/validity.py` | 6. rule check and debug image |
 | `analysis/stage4.py` | 4. affine vs homography comparison |
 | `tools/evaluate.py` | metrics on an annotated set |
+| `tools/param_study.py` | Harris parameter study |
 | `tools/annotate.py` | corner annotation tool |
 | `tools/gallery.py` | HTML page of the outputs |
 
 ## Evaluation
 
-```bash
-python tools/evaluate.py          # writes report/results/
-python analysis/stage4.py         # writes report/stage4/
-```
+These scripts need the data folders, which are not in the repository:
 
-The development set is in `data/images` and `data/annotations`. The personal
-dataset is not in the repository; it is uploaded to the LMS.
+- development set (from the course): `data/images/`, `data/annotations/`
+- my dataset (from the LMS zip): copy `dataset/images` and `dataset/annotations`
+  to `data/personal/images/` and `data/personal/annotations/`
+
+```bash
+python tools/evaluate.py            # metrics, writes report/results/
+python tools/param_study.py         # Harris parameter study
+python sudoku_scan.py --batch data/personal/images --outdir out/personal
+python analysis/stage4.py           # Stage 4 figures, writes report/stage4/
+```
